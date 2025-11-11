@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>OCPP 2.0.1 ChargePoint Simulator</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+</head>
+
+<body>
+<nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+    <a class="navbar-brand" href="#"> OCPP 2.0.1 Virtual ChargePoint </a>
+    <span class="navbar-text text-white ml-auto">
+        <small>Protocol: OCPP 2.0.1</small>
+    </span>
+</nav>
+
+<main role="main" class="container">
+    <ul class="nav nav-tabs mt-4" id="mainTabs">
+        <li class="nav-item">
+            <a class="nav-link active" href="#tabSimulator" data-toggle="tab">Simulator</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#tabSettings" data-toggle="tab">Settings</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#tabEVSEs" data-toggle="tab">EVSEs</a>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="mainTabContent">
+        <!-- Settings Tab -->
+        <div class="tab-pane mt-4" id="tabSettings">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <strong> Configuration Settings</strong>
+                </div>
+                <div class="card-body">
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label for="WSURL">WebSocket URL</label>
+                            <input type="text" class="form-control" id="WSURL" name="WSURL" 
+                                   placeholder="ws://localhost:8080/ws/2.0.1/">
+                            <small class="form-text text-muted">Base URL of OCPP 2.0.1 server (without ChargingStation ID)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="CSID">Charging Station ID</label>
+                            <input type="text" class="form-control" id="CSID" name="CSID" 
+                                   placeholder="CS001" style="max-width: 20ch">
+                        </div>
+                        <!-- <div class="form-group">
+                            <label for="EVSE_COUNT">Number of EVSEs</label>
+                            <select id="EVSE_COUNT" class="form-control" style="max-width: 20ch">
+                                <option value="1">1 EVSE</option>
+                                <option value="2" selected>2 EVSEs</option>
+                                <option value="3">3 EVSEs</option>
+                                <option value="4">4 EVSEs</option>
+                            </select>
+                        </div> -->
+
+                        <div class="form-group">
+                                <label for="EVSE_COUNT">Number of EVSEs</label>
+                                <div class="input-group" style="max-width: 25ch">
+                                    <input
+                                    type="number"
+                                    class="form-control"
+                                    id="EVSE_COUNT"
+                                    name="EVSE_COUNT"
+                                    min="1"
+                                    max="50"
+                                    value="2"
+                                    />
+                                    <div class="input-group-append">
+                                    <span class="input-group-text">EVSEs</span>
+                                    </div>
+                                </div>
+                                <small class="form-text text-muted">Enter any number (1–50)</small>
+                                </div>
+
+                        <!-- <div class="form-group">
+                            <label for="DEFAULT_TOKEN">Default ID Token</label>
+                            <input type="text" class="form-control" id="DEFAULT_TOKEN" name="DEFAULT_TOKEN" 
+                                   placeholder="RFID_TOKEN_001" style="max-width: 30ch">
+                        </div> -->
+                        <button type="submit" class="btn btn-primary"> Save Settings</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulator Tab -->
+        <div class="tab-pane active mt-4" id="tabSimulator">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <strong> Connection Control</strong>
+                        </div>
+                        <div class="card-body">
+                            <button id="connect" type="button" class="btn btn-success btn-block">
+                                 Connect
+                            </button>
+                            <button id="disconnect" type="button" class="btn btn-danger btn-block" style="display:none;">
+                                 Disconnect
+                            </button>
+                            <hr>
+                            <button id="bootNotification" type="button" class="btn btn-info btn-block" style="display:none;">
+                                 Boot Notification
+                            </button>
+                            <button id="heartbeat" type="button" class="btn btn-info btn-block" style="display:none;">
+                                 Heartbeat
+                            </button>
+
+                            <button id="authorize" type="button" class="btn btn-warning btn-block" style="display:none;">
+                             Authorize
+                        </button>
+                        <button id="startTransaction" type="button" class="btn btn-primary btn-block" style="display:none;">
+                            Start Transaction
+                        </button>
+                        <button id="stopTransaction" type="button" class="btn btn-danger btn-block" style="display:none;">
+                            Stop Transaction
+                        </button>
+                        </div>
+                        
+                    </div>
+
+                    <div class="card mt-3">
+                        <div class="card-header bg-secondary text-white">
+                            <strong> Transaction Control</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="evseSelector">Select EVSE:</label>
+                                <select id="evseSelector" class="form-control">
+                                    <option value="1">EVSE 1</option>
+                                    <option value="2">EVSE 2</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tokenInput">ID TAG:</label>
+                                <input type="text" id="tokenInput" class="form-control" 
+                                       placeholder="Enter token">
+                            </div>
+
+                 <div class="form-group">
+                <label for="statusSelector">Select Status</label>
+                <select id="statusSelector" class="form-control">
+                    <!-- Dynamically populated with all OCPP statuses -->
+                    <option value="Available">Available</option>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Reserved">Reserved</option>
+                    <option value="Unavailable">Unavailable</option>
+                    <option value="Preparing">Preparing</option>
+                    <option value="Charging">Charging</option>
+                    <option value="Faulted">Faulted</option>
+                </select>
+            </div>
+            <div class="form-group d-flex align-items-end">
+                <button id="sendStatusNotification" class="btn btn-info btn-block" style="display: none;">
+                    Send StatusNotification
+                </button>
+            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <strong> Status Overview</strong>
+                        </div>
+                        <div class="card-body">
+                            <h5>Connection Status</h5>
+                            <p class="mb-3">
+                                <span id="badge_disconnected" class="badge badge-secondary">Disconnected</span>
+                                <span id="badge_connecting" class="badge badge-warning" style="display:none;">Connecting</span>
+                                <span id="badge_connected" class="badge badge-success" style="display:none;">Connected</span>
+                                <span id="badge_transaction" class="badge badge-primary" style="display:none;">In Transaction</span>
+                                <span id="badge_error" class="badge badge-danger" style="display:none;">Error</span>
+                            </p>
+
+                            <h5 class="mt-4">EVSE Status</h5>
+                            <div id="evseStatusContainer">
+                                <!-- Dynamically populated -->
+                            </div>
+
+                            <h5 class="mt-4">Active Transactions</h5>
+                            <div id="transactionContainer">
+                                <p class="text-muted">No active transactions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <!-- Add this section in your HTML where you want the StatusNotification controls -->
+<!-- <div class="card mb-3">
+    <div class="card-header">
+        <h5> Status Notification Control</h5>
+    </div>
+    <div class="card-body">
+        <div class="form-row">
+            <div class="col-md-4">
+                <label for="evseSelector" >Select EVSE</label>
+                <select id="evseSelector" class="form-control">
+                   
+                    <option value="1">EVSE 1</option>
+                    <option value="2">EVSE 2</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="statusSelector">Select Status</label>
+                <select id="statusSelector" class="form-control">
+                   
+                    <option value="Available">Available</option>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Reserved">Reserved</option>
+                    <option value="Unavailable">Unavailable</option>
+                    <option value="Faulted">Faulted</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button id="sendStatusNotification" class="btn btn-info btn-block" style="display: none;">
+                    Send StatusNotification
+                </button>
+            </div>
+        </div>
+        <small class="text-muted mt-2 d-block">
+            Send a StatusNotification to inform the CMS about the current status of a connector.
+        </small>
+    </div>
+</div> -->
+
+        
+
+        <!-- EVSEs Tab -->
+        <div class="tab-pane mt-4" id="tabEVSEs">
+            <div id="evseCardsContainer" class="row">
+                <!-- Dynamically populated EVSE cards -->
+            </div>
+        </div>
+    </div>
+    <!-- Console Log -->
+    <div class="row mt-4">
+        <div class="col-sm-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <strong> System Console</strong>
+                    <button id="clearConsole" class="btn btn-sm btn-warning"> Clear</button>
+                </div>
+                <div class="card-body p-0">
+                    <textarea readonly class="form-control border-0 console-log" 
+                              id="console" rows="12"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<script type="module" src="js/ocpp_constants.js"></script>
+<script type="module" src="js/ocpp_chargepoint.js"></script>
+<script type="module" src="js/main.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+</body>
+</html>
